@@ -70,6 +70,8 @@ match Energinet's thermal capacity (3,722 MW in units ≥100 MW until March,
 
 ## Method notes
 
+The full list of modelling hypotheses is in [HYPOTHESES.md](HYPOTHESES.md).
+
 - **Demand** = gross consumption − net imports − small hydro. Gross consumption
   includes grid losses, power-to-heat and self-consumed production.
 - **Wind and solar availability** = actual 2025 output ÷ installed capacity.
