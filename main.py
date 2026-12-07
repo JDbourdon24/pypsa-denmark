@@ -3,6 +3,7 @@
     python data/download.py          # once, fetches the raw data
     python main.py                   # baseline (config/config.yaml)
     python main.py --wind-scale 2    # same, with twice the wind capacity
+    python main.py --wind-share 0.7  # wind available = 70% of gross consumption
 
 Results go to results/<scenario name>/.
 """
@@ -74,13 +75,22 @@ def summarise(cfg: dict, n: pypsa.Network, inputs: dict) -> tuple[pd.Series, pd.
     avail_vre = n.generators_t.p_max_pu[["onshore", "offshore", "solar"]] * n.generators.p_nom[["onshore", "offshore", "solar"]]
     curtailed = avail_vre.sum(axis=1) - gen[["onshore", "offshore", "solar"]].sum(axis=1)
 
+    wind_avail = avail_vre[["onshore", "offshore"]].sum(axis=1)
+    consumption = inputs["national"]["consumption"]
     fleet = inputs["fleet"]
     fuel_use = gen[fleet.index] / fleet["efficiency"]
     ef = fleet["fuel"].map(cfg["emission_factors"])
     co2 = (fuel_use * ef).sum().sum()
 
     s = pd.Series({
+        "wind_scale_factor": cfg["scenario"]["wind_scale"]["onshore"],
+        "wind_available_twh": wind_avail.sum() / 1e6,
+        "wind_available_pct_of_consumption": 100 * wind_avail.sum() / consumption.sum(),
+        "wind_dispatched_pct_of_consumption": 100 * wind.sum() / consumption.sum(),
+        "wind_curtailment_twh": (wind_avail - wind).sum() / 1e6,
+        "wind_curtailment_pct": 100 * (wind_avail - wind).sum() / wind_avail.sum(),
         "model_avg_price_eur_mwh": price.mean(),
+        "model_price_std_eur_mwh": price.std(),
         "actual_avg_price_eur_mwh": actual.mean(),
         "price_mae_eur_mwh": (price - actual).abs().mean(),
         "price_correlation": price.corr(actual),
@@ -112,6 +122,8 @@ def summarise(cfg: dict, n: pypsa.Network, inputs: dict) -> tuple[pd.Series, pd.
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--wind-scale", type=float, help="multiply onshore and offshore wind capacity")
+    p.add_argument("--wind-share", type=float,
+                   help="scale wind so available wind energy = this share of gross consumption (e.g. 0.7)")
     p.add_argument("--name", help="scenario name (results folder)")
     args = p.parse_args()
 
@@ -124,6 +136,14 @@ def main() -> None:
     if args.wind_scale is not None:
         cfg["scenario"]["wind_scale"] = {"onshore": args.wind_scale, "offshore": args.wind_scale}
         cfg["scenario"]["name"] = f"wind_x{args.wind_scale:g}"
+    if args.wind_share is not None:
+        national = national_hourly(cfg)
+        actual_wind = national[["onshore", "offshore"]].sum().sum()
+        scale = args.wind_share * national["consumption"].sum() / actual_wind
+        cfg["scenario"]["wind_scale"] = {"onshore": scale, "offshore": scale}
+        cfg["scenario"]["name"] = f"wind_share_{round(100 * args.wind_share)}"
+        log.info("wind share %.0f%% of consumption -> wind capacity x %.3f",
+                 100 * args.wind_share, scale)
     if args.name:
         cfg["scenario"]["name"] = args.name
 

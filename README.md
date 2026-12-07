@@ -30,8 +30,15 @@ python main.py
 ```
 
 ```bash
-python main.py --wind-scale 2
+python main.py --wind-share 0.7
 ```
+
+```bash
+python main.py --wind-share 0.9
+```
+
+`--wind-share` scales wind so available wind energy is that share of gross
+consumption. `--wind-scale 2` multiplies wind capacity directly.
 
 Results go to `results/<scenario>/`: `summary.csv`, `monthly.csv`,
 `hourly.csv` (prices and dispatch) and `network.nc` (the solved PyPSA network).

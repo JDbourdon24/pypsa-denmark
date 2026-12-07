@@ -201,3 +201,86 @@ Monthly capacity factors (%):
    hours and more wasted wind (curtailment). Adding interconnectors (step 3)
    is needed to see how much of that surplus can be exported, and at what
    price.
+
+## 6. Wind scenarios: 70% and 90% of consumption
+
+Same model and hypotheses as the baseline (see [HYPOTHESES.md](../HYPOTHESES.md)).
+Only wind capacity changes: onshore and offshore are scaled by the same factor,
+so that **available wind energy = 70% or 90% of gross consumption** (40.5 TWh).
+In 2025 it was 47%. Net imports, demand, the thermal fleet and the must-run
+floor stay at their 2025 values (H9.1).
+
+```bash
+python main.py --wind-share 0.7
+```
+
+```bash
+python main.py --wind-share 0.9
+```
+
+```bash
+python data_analysis/scenario_comparison.py
+```
+
+Results: [`results/baseline/`](../results/baseline/),
+[`results/wind_share_70/`](../results/wind_share_70/),
+[`results/wind_share_90/`](../results/wind_share_90/). Comparison figures and table:
+[`figures/scenarios/`](figures/scenarios/).
+
+| | Baseline | Wind 70% | Wind 90% |
+|---|---|---|---|
+| Wind capacity factor vs 2025 | ×1.00 | ×1.49 | ×1.91 |
+| Wind available (TWh) | 19.1 | 28.4 | 36.5 |
+| Wind actually used (% of consumption) | 47.0% | 55.6% | 59.0% |
+| Wind + solar curtailed | 0.1 TWh (0.3%) | 6.6 TWh (19.9%) | 14.1 TWh (34.5%) |
+| Average model price (€/MWh) | 79.8 | 25.7 | 16.2 |
+| Price standard deviation (€/MWh) | 27.9 | 40.4 | 34.3 |
+| Hours at price ≈ 0 | 937 | 6,234 | 7,161 |
+| Wind capture price (€/MWh) | 76.7 | 11.4 | 5.5 |
+| Thermal generation (TWh) | 9.49 | 6.70 | 6.18 |
+| CO₂ (Mt) | 1.82 | 0.98 | 0.86 |
+
+![Key indicators](figures/scenarios/s3_key_indicators.png)
+
+![Energy balance](figures/scenarios/s4_energy_balance.png)
+
+![Price duration curves](figures/scenarios/s1_price_duration_curves.png)
+
+![Monthly prices](figures/scenarios/s2_monthly_prices.png)
+
+![Winter week](figures/scenarios/s5a_dispatch_winter_week.png)
+
+![Summer week](figures/scenarios/s5b_dispatch_summer_week.png)
+
+![Daily profile](figures/scenarios/s6_daily_price_profile.png)
+
+### Findings
+
+1. **The price collapses.** The average falls from 79.8 to 25.7 €/MWh (70%)
+   and 16.2 €/MWh (90%). The price is ≈ 0 in 71% and 82% of hours. In the
+   remaining hours it is still set by coal or biomass at 82–96 €/MWh: the
+   price becomes "all or nothing", which is why volatility rises at 70%.
+2. **Most of the extra wind is wasted.** Wind available rises by 9.3 TWh
+   (70%) and 17.4 TWh (90%), but wind used rises by only 3.5 and 4.9 TWh.
+   About a third of all available wind and solar is curtailed at 90%.
+3. **Wind earns almost nothing.** Its capture price falls from 76.7 to 11.4
+   and 5.5 €/MWh. Wind mainly produces in hours where it already sets the
+   price to zero, so extra wind capacity would not be profitable in this
+   isolated system.
+4. **Thermal plants don't disappear.** Thermal output falls from 9.5 to
+   6.2 TWh, but not lower: the must-run floor (H6.1, H6.2) keeps CHP plants
+   running during windy hours, and they are still needed in calm weeks
+   (e.g. 15 January and 18–19 January in the winter week chart).
+5. **Summer prices are hit hardest.** From May to August the average falls
+   to 3–13 €/MWh, because wind and solar together exceed demand most of the
+   day.
+
+These results are an upper bound on the price impact. With net imports fixed
+(H3.3), the surplus cannot be exported, which is exactly what the
+interconnectors do today (correlation −0.89 between wind and net imports, see
+section 4). Step 3 (interconnection) is needed to see how much of this
+curtailment and price collapse would actually happen.
+
+Note: with zero prices, how curtailment is split between onshore, offshore and
+solar is arbitrary (H4.4). Only total curtailment is meaningful, not the split
+by technology.

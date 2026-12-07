@@ -1,8 +1,15 @@
 ,value
+wind_scale_factor,1.0
+wind_available_twh,19.089749533778
+wind_available_pct_of_consumption,47.12032570051218
+wind_dispatched_pct_of_consumption,46.970580671685575
+wind_curtailment_twh,0.06066586025734998
+wind_curtailment_pct,0.31779285605610436
 model_avg_price_eur_mwh,79.7670274841861
+model_price_std_eur_mwh,27.90760399357904
 actual_avg_price_eur_mwh,81.58421994881155
 price_mae_eur_mwh,34.80630205049602
-price_correlation,0.3293914493101179
+price_correlation,0.3293914493101167
 model_hours_price_le_0,937.0
 actual_hours_price_le_0,350.0
 demand_twh,33.026401496289
