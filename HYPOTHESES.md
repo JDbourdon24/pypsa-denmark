@@ -1,131 +1,132 @@
-# Modelling hypotheses: baseline 2025
+# Model hypotheses: PyPSA Denmark, baseline 2025
 
-Every assumption in the baseline model, grouped by type. Each one is marked
-with where it comes from:
+Type: **Data** = taken from an Energinet dataset; **Assumption** = set by the
+author; **Structural** = follows from how the model is built.
 
-- **Data**: taken directly from a downloaded dataset
-- **Estimate**: chosen by us; check and replace with better numbers if available
-- **Simplification**: a deliberate modelling choice that leaves something out
+## 1. General structure
 
-## 1. Market and economic hypotheses
-
-| # | Hypothesis | Type | Effect on results |
-|---|---|---|---|
-| E1 | **Perfect competition:** every plant bids its marginal cost, and the price each hour is the marginal cost of the last plant needed (the shadow price of the energy balance). | Simplification | No strategic bidding or scarcity mark-ups, so price spikes are missed. |
-| E2 | **Demand is inelastic:** consumption is fixed each hour and does not react to price. | Simplification | Electric boilers, heat pumps and flexible industry can't shift. |
-| E3 | **No taxes, subsidies or support schemes** in plant costs. | Simplification | Renewable subsidies that make plants keep producing at negative prices aren't represented. |
-| E4 | **Wind and solar cost 0 €/MWh** to run. | Simplification | When wind and solar are in surplus the price falls to ≈ 0, not below zero. |
-| E5 | **Value of lost load = 3,000 €/MWh:** a "load shedding" generator at this price guarantees the model always solves. | Estimate | Never used in the 2025 baseline. |
-
-## 2. System and network hypotheses
-
-| # | Hypothesis | Type | Effect on results |
-|---|---|---|---|
-| S1 | **One node for all of Denmark:** DK1 and DK2 are merged, and the Great Belt link (600 MW) is not modelled. | Simplification | One national price. Compared with the consumption-weighted average of DK1 and DK2. |
-| S2 | **Net imports are fixed** at their actual hourly 2025 values (Norway, Sweden, Germany, Netherlands, Great Britain). | Simplification | **The main limitation.** Imports don't react to price, so hourly prices are flat (correlation 0.33 with actual). Replaced by interconnectors in step 3. |
-| S3 | **No grid constraints inside Denmark.** | Simplification | No internal congestion. |
-| S4 | **Hourly resolution,** 8,760 hours in UTC, all hours solved at once. | Simplification | The real day-ahead market moved to 15-minute steps on 1 Oct 2025; those prices are averaged to the hour for comparison. |
-| S5 | **No storage** (batteries, pumped hydro, heat storage). | Simplification | Denmark has very little; hours are effectively independent. |
-| S6 | **No reserves or balancing markets.** | Simplification | Capacity held back for reserves is not removed. |
-
-## 3. Demand hypotheses
-
-| # | Hypothesis | Type |
+| ID | Hypothesis | Type |
 |---|---|---|
-| D1 | Demand on Danish plants = **gross consumption − net imports − hydro and unclassified production**, from Energinet `ProductionConsumptionSettlement`. | Data |
-| D2 | Gross consumption already includes grid losses, power-to-heat (electric boilers and heat pumps, 2.7 TWh) and self-consumed production. | Data |
-| D3 | Self-consumed production is counted as supply (thermal or solar). Without it the balance does not close; with it, the remaining gap is 3.7 MW on average. | Data |
+| H1.1 | **Single node** for Denmark: DK1 and DK2 are aggregated; no internal grid and no congestion. | Structural |
+| H1.2 | **One year (2025)**, 8,760 hourly time steps. | Structural |
+| H1.3 | **Linear optimisation** (HiGHS solver) minimising total production cost. The hourly price is the **marginal cost**, i.e. the dual of the supply–demand balance at the node. | Structural |
+| H1.4 | **No link between hours:** no storage, ramping, start-ups or minimum up/down times. | Structural |
+| H1.5 | **Perfect competition:** each plant bids its marginal cost; no market power or strategic bidding. | Structural |
+| H1.6 | **Perfect information:** wind, solar and demand are known for every hour (no forecast error). | Structural |
+| H1.7 | **Day-ahead market only:** no intraday, balancing or ancillary-service markets. | Structural |
 
-## 4. Wind and solar hypotheses
+## 2. Time and data
 
-| # | Hypothesis | Type | Effect on results |
+| ID | Hypothesis | Type |
+|---|---|---|
+| H2.1 | Input data come from Energinet's Energi Data Service: `ProductionConsumptionSettlement`, `CapacityPerMunicipality`, `GasDailyBalancingPrice`, `Elspotprices` (Jan–Sep) and `DayAheadPrices` (Oct–Dec). | Data |
+| H2.2 | Production and consumption data are **assumed exact and complete**; the code only checks that all 8,760 hours are present. | Assumption |
+| H2.3 | Actual prices are used **for validation only**, not to calibrate the model. | Structural |
+| H2.4 | The reference price is a **national price**: DK1 and DK2 prices weighted by each zone's hourly gross consumption. | Assumption |
+
+## 3. Demand and exchanges
+
+| ID | Hypothesis | Value | Type |
 |---|---|---|---|
-| R1 | Hourly output = **measured 2025 production** (Energinet), not simulated from weather. | Data | Reproduces 2025 exactly. |
-| R2 | Installed capacity = Energinet `CapacityPerMunicipality`, monthly. Year-end: onshore 4,878 MW, offshore 2,648 MW, solar 4,956 MW. | Data | |
-| R3 | Model availability per hour = actual output ÷ year-end capacity. Capacity growth during the year is folded into the profile. | Simplification | Output matches 2025 when the scale factor is 1. |
-| R4 | Measured output **already includes real curtailment** (e.g. offshore farms stopping at negative midday prices in spring and summer). | Simplification | Slightly understates available wind, especially offshore at midday. |
-| R5 | Scaling wind (`--wind-scale`) multiplies the **same 2025 hourly profile.** | Simplification | Assumes new turbines have the same profile and output as existing ones, and that 2025 weather is representative. |
+| H3.1 | **Model demand = gross consumption − net imports − "other" production.** Other production (hydro and unclassified) is subtracted from demand, not modelled as a plant. | Mean 3,770 MW; max 8,251 MW; min 356 MW; total 33.0 TWh (vs 40.5 TWh gross consumption). Other production: 0.07 TWh | Assumption |
+| H3.2 | Gross consumption includes **grid losses, electric boilers, heat pumps and self-consumption**, all treated as fixed demand. | — | Data |
+| H3.3 | **Net imports are fixed at their actual 2025 hourly values** (sum of Norway, Sweden, Germany, Netherlands, Great Britain). They do not respond to price or scenario. Imports are treated as a **fixed injection, not as an interconnection**. | 7.4 TWh net import over the year | Assumption |
+| H3.4 | The supply–demand gap in the actual data (`balance_residual`) is **not corrected**. | Mean 3.7 MW, max 10.8 MW (0.03 TWh/year) | Assumption |
 
-## 5. Thermal plant hypotheses
+## 4. Wind and solar
 
-### 5.1 Fleet (`production/thermal_fleet.csv`)
+| ID | Hypothesis | Value | Type |
+|---|---|---|---|
+| H4.1 | Three generators: **onshore wind, offshore wind, solar** (grid-connected + self-consumed), all at **zero marginal cost**. | 0 €/MWh | Assumption |
+| H4.2 | **No subsidies and no negative bids:** the model price cannot fall below 0; curtailment is free. | — | Structural |
+| H4.3 | **Hourly profile = actual 2025 output ÷ year-end installed capacity**, bounded between 0 and 1. Not a weather simulation. | Onshore 4,878 MW; offshore 2,648 MW; solar 4,956 MW | Assumption |
+| H4.4 | At zero price, **the split of curtailment between onshore, offshore and solar is arbitrary** (solver choice); per-technology figures in those hours have no economic meaning. | — | Structural |
+| H4.5 | No grid, connection or distance constraints between wind and solar parks. | — | Structural |
 
-Group totals are matched to Energinet's thermal capacity data: units of
-100 MW and above total 3,722 MW until March and 3,072 MW from April; units
-below 100 MW total about 2,395 MW. How that capacity is split into groups is
-our estimate.
+## 5. Thermal fleet
 
-| Group | MW | Fuel | Efficiency | Variable O&M (€/MWh) | CHP must-run | Type |
+| Group | Capacity (MW) | Fuel | Efficiency | Variable O&M (€/MWh) | CHP | Avg. marginal cost (€/MWh) |
 |---|---|---|---|---|---|---|
-| Coal: Nordjyllandsværket 3 | 410 | Coal | 43% | 3.5 | Yes | Estimate |
-| Coal: Fynsværket 7 | 362 | Coal | 40% | 3.5 | Yes | **Estimate:** assumed to close 31 Mar 2025 |
-| Large biomass CHP (Avedøre, Studstrup 3, Amager, Skærbæk) | 1,700 | Wood pellets/chips | 38% | 4.0 | Yes | Estimate |
-| Large gas (Avedøre 2 gas, Silkeborg…) | 600 | Gas | 45% | 2.5 | No | Estimate |
-| Oil/gas peakers (Kyndby, Masnedø…) | 354 | Oil | 32% | 5.0 | No | Estimate |
-| Large units closed 31 Mar | 296 | Gas | 38% | 3.0 | No | **Estimate:** unidentified units |
-| Waste-to-energy CHP | 350 | Waste | 22% | 0 | Yes | Estimate |
-| Small biomass/biogas CHP | 650 | Wood chips/straw/biogas | 30% | 5.0 | Yes | Estimate |
-| Small gas CHP and industrial | 1,395 | Gas | 40% | 6.0 | Yes | Estimate |
+| `waste_chp` | 350 | Waste | 22% | 0 | Yes | −45.5 |
+| `biomass_small` | 650 | Decentral biomass | 30% | 5 | Yes | 88.3 |
+| `coal_njv3` | 410 | Coal | 43% | 3.5 | Yes | 88.8 |
+| `coal_fv7` | 362 | Coal | 40% | 3.5 | Yes | 95.2 |
+| `biomass_large` | 1,700 | Central biomass | 38% | 4 | Yes | 96.1 |
+| `gas_large` | 600 | Gas | 45% | 2.5 | No | 120.0 |
+| `gas_small` | 1,395 | Gas | 40% | 6 | Yes | 138.2 |
+| `large_closed_q1` | 296 | Gas | 38% | 3 | No | 142.2 |
+| `oil_gas_reserve` | 354 | Oil | 32% | 5 | No | 238.5 |
+| **Total** | **6,117** | | | | | |
 
-Further hypotheses:
-
-- **T1:** plants are aggregated into groups. There is no unit commitment:
-  no start-up costs, minimum up/down times or ramp limits. (Simplification)
-- **T2:** no planned or unplanned outages. Full capacity is available every
-  hour, except the units closed on 31 March. (Simplification)
-- **T3:** constant efficiency at all output levels. (Simplification)
-
-### 5.2 Marginal cost
-
-Marginal cost (€/MWh of electricity) = (fuel price + CO₂ price × emission factor) ÷ efficiency + variable O&M
-
-| Input | Value | Type |
+| ID | Hypothesis | Type |
 |---|---|---|
-| Natural gas | Daily Danish gas price (EEX spot index), 30–53 €/MWh monthly average in 2025 | Data (Energinet `GasDailyBalancingPrice`) |
-| Coal | 11.5 €/MWh fuel (API2 ≈ 100 $/t) | Estimate |
-| Large biomass | 35 €/MWh fuel | Estimate |
-| Small biomass | 25 €/MWh fuel | Estimate |
-| Waste | −10 €/MWh fuel (plants are paid to take waste) | Estimate |
-| Oil | 55 €/MWh fuel | Estimate |
-| CO₂ price | Monthly, 65–82 €/t (Jan 78, Feb 75, Mar 68, Apr 65, May 70, Jun 73, Jul 70, Aug 71, Sep 76, Oct 78, Nov 80, Dec 82) | **Estimate:** check against EEX monthly averages |
-| Emission factors (t CO₂ per MWh fuel) | Coal 0.341, gas 0.202, oil 0.267, biomass 0, waste 0 | Data (Danish Energy Agency standard factors) |
+| H5.1 | Plants are **grouped by fuel and size**: one group represents several real units with no distinction between them. | Assumption |
+| H5.2 | Group capacities target Energinet's totals: 3,722 MW of units ≥ 100 MW until March and 2,395 MW of smaller units. After the 1 April closures the groups total 3,064 MW vs 3,072 MW published (8 MW unallocated). *To be reviewed with the modelling of closures during the year.* | Assumption |
+| H5.3 | **100% availability** while a group is in service: no outages, maintenance or seasonal unavailability. | Assumption |
+| H5.4 | **Constant electrical efficiency** at any load level. | Assumption |
+| H5.5 | **Marginal cost = (fuel price + CO₂ price × emission factor) ÷ efficiency + variable O&M.** Constant within a day for gas, and over the year for other fuels. | Assumption |
+| H5.6 | **No start-up costs, ramp limits, minimum up/down times or technical minimum load**, apart from the must-run floor (H6.1). | Structural |
+| H5.7 | **Efficiency covers electricity only:** CHP heat has no value or cost credit, so all fuel use is charged to electricity. CHP marginal costs and CO₂ emissions are therefore overestimated. | Structural |
+| H5.8 | **No investment and no endogenous closure:** the fleet is fixed. | Structural |
 
-Resulting 2025 average marginal costs: waste −45, small biomass 88, coal 89–95,
-large biomass 96, large gas 120, small gas 138, oil peakers 238 €/MWh.
+## 6. Combined heat and power (must-run)
 
-- **T4:** **no heat credit for CHP.** The full fuel cost is charged to
-  electricity, although CHP plants also sell heat. This overstates CHP
-  electricity costs. (Simplification)
-- **T5:** biomass and waste are treated as CO₂-neutral (outside the EU ETS
-  cost). (Simplification)
-
-### 5.3 CHP must-run
-
-- **M1:** each month, thermal plants must produce at least the **5th
-  percentile of their actual output in that month.** This floor represents
-  heat-driven generation (heat demand is not modelled directly). (Estimate,
-  calibrated on data)
-- **M2:** waste plants cover the floor first, up to 85% of their capacity. The
-  rest is shared among the other CHP groups in proportion to their capacity.
-  (Estimate)
-- **M3:** the floor is never higher than demand in that hour. (Simplification,
-  keeps the model solvable)
-
-## 6. Validation hypotheses
-
-| # | Hypothesis | Type |
+| ID | Hypothesis | Type |
 |---|---|---|
-| V1 | Actual price = Energinet `Elspotprices` (hourly, Jan–Sep) and `DayAheadPrices` (15-minute, averaged to hourly, Oct–Dec). | Data |
-| V2 | National actual price = DK1 and DK2 prices weighted by each area's gross consumption in that hour. | Simplification |
-| V3 | The model is judged on annual and monthly averages, hourly correlation, mean absolute error, zero-price hours and thermal output. | Choice |
+| H6.1 | **Heat demand is not modelled.** It is replaced by a **minimum production floor** (`p_min_pu` in PyPSA) on the groups flagged as CHP. `p_min_pu` is the share of a group's capacity it must produce in a given hour: for example, `p_min_pu = 0.2` on a 1,000 MW group forces at least 200 MW of output, whatever the price. This reproduces the electricity CHP plants generate because heat demand keeps them running. | Structural |
+| H6.2 | The floor is derived from the **actual 2025 system** (which had already reacted to prices) and stays **identical in every scenario**: it does not adapt when wind capacity increases. | Structural |
 
-## Most important to check
+## 7. Fuels and CO₂
 
-1. **CO₂ prices (monthly):** they move coal against gas and biomass, and so
-   the price level.
-2. **Biomass fuel price:** biomass sets the price 43% of the time.
-3. **Which units closed on 1 April 2025** (Fynsværket 7 assumed).
-4. **Fixed net imports (S2):** this structural limit is the reason hourly
-   prices don't match, and step 3 will remove it.
-5. **No CHP heat credit (T4):** a more realistic CHP cost would lower the
-   price in winter.
+| ID | Hypothesis | Value | Type |
+|---|---|---|---|
+| H7.1 | **Gas price:** daily Danish EEX spot index, applied to every hour of the local day. Missing days filled forward then backward. | 29 to 59.9 €/MWh (mean 38) | Data |
+| H7.2 | **Coal price** | 11.5 €/MWh (API2 ≈ 100 USD/t, 8.14 MWh/t), constant | Assumption |
+| H7.3 | **Central biomass price** | 35 €/MWh, constant | Assumption |
+| H7.4 | **Decentral biomass price** | 25 €/MWh, constant | Assumption |
+| H7.5 | **Waste price** (gate fee received), giving a **negative** marginal cost of −45.5 €/MWh | −10 €/MWh, constant | Assumption |
+| H7.6 | **Oil price** | 55 €/MWh, constant | Assumption |
+| H7.7 | **CO₂ price** (EU ETS allowances), one value per month, approximate | Jan–Dec: 78, 75, 68, 65, 70, 73, 70, 71, 76, 78, 80, 82 €/t | Assumption |
+| H7.8 | **Emission factors** (Danish Energy Agency standard values) | Coal 0.341; gas 0.202; oil 0.267; biomass 0; waste 0 t CO₂/MWh fuel | Data |
+| H7.9 | Fuel prices other than gas **do not vary over the year**; no energy taxes or premiums. | Constant | Assumption |
+
+## 8. Not modelled
+
+| Element | What is excluded |
+|---|---|
+| Interconnections | No links or neighbouring prices; exchanges are a fixed quantity (H3.3). |
+| Storage | Batteries, hydro reservoirs (Norway, Sweden), heat storage, hydrogen. |
+| Demand flexibility | Demand response, smart charging, electric boilers, heat pumps. |
+| Grid | DK1/DK2 split and the internal grid. |
+| Dynamic constraints | Ramping, start-ups, minimum load, reserves. |
+| Markets | Intraday, balancing, ancillary services, capacity markets, subsidies. |
+| Heat | Heat demand, production and storage (replaced by the must-run floor). |
+| Long-term evolution | Investments, closures, demand changes, other weather years. |
+| Uncertainty | Deterministic model; no price or weather scenarios. |
+
+## 9. Wind scenario (`--wind-scale`)
+
+| ID | Hypothesis | Type |
+|---|---|---|
+| H9.1 | **Nothing else changes** when wind is scaled: demand, net imports, thermal fleet, must-run floor, fuel prices and solar stay at baseline values. | Structural |
+
+## 10. Indicators
+
+| ID | Indicator | Definition | Type |
+|---|---|---|---|
+| H10.1 | **Model price** | Dual of the balance constraint at node `DK` (€/MWh) | Structural |
+| H10.2 | **Capture price** | Σ(output × price) ÷ Σ output, on dispatched output (after curtailment). Biased in high-curtailment scenarios because of H4.4. | Structural |
+| H10.3 | **Hours at price ≤ 0** | Threshold 0.01 €/MWh for the model; 0 for actual prices | Assumption |
+| H10.4 | **Volatility** | Standard deviation of the hourly price only | Assumption |
+| H10.5 | **CO₂ emitted** | Σ(thermal output ÷ efficiency × emission factor). Overestimated for CHP (H5.7); biomass emissions not counted. | Structural |
+
+## 11. Parameters to validate
+
+| # | Parameter | Where |
+|---|---|---|
+| 1 | Coal, biomass (2 levels), waste and oil prices | `config/config.yaml` |
+| 2 | Monthly CO₂ prices | `config/config.yaml` (`co2_price_monthly`) |
+| 3 | Electrical efficiencies and O&M costs of the 9 groups | `production/thermal_fleet.csv` |
+| 4 | Grouping of plants and identity of `large_closed_q1` | `production/thermal_fleet.csv` |
+| 5 | Closure of `coal_fv7` on 31 March 2025 | `production/thermal_fleet.csv` |
+| 6 | Value of lost load (3,000 €/MWh), no effect while unused | `config/config.yaml` |
