@@ -56,6 +56,7 @@ Results go to `results/<scenario>/`: `summary.csv`, `monthly.csv`,
 | `production/thermal.py` | Marginal costs and CHP must-run |
 | `validation/prices.py` | Actual 2025 day-ahead prices for comparison |
 | `main.py` | Builds, solves and summarises the model |
+| `research/` | Merit-order research and technology cost data (Danish Energy Agency) |
 
 ## Data sources
 

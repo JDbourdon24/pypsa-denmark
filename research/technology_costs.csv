@@ -1,0 +1,13 @@
+group,dea_sheet,data_year,investment_meur_per_mw,fixed_om_eur_per_mw_y,variable_om_eur_per_mwh,lifetime_y,full_load_hours_dea,price_year,full_load_hours_2025,fixed_om_adder_eur_per_mwh,full_cost_adder_4pct_eur_per_mwh,full_cost_adder_7pct_eur_per_mwh
+onshore,20 Onshore turbines,2025,1.18,17386.63,2.06,27.0,3500.0,2020,2014.8,8.63,44.64,57.68
+offshore,21 Offshore Wind AC Fixed,2025,2.78,44000.0,4.41,30.0,4400.0,2020,3504.0,12.56,58.44,76.5
+solar,22 Utility-scale PV,2025,0.6,10030.0,0.0,40.0,1400.0,2025,998.64,10.04,40.17,54.76
+coal_njv3,01 Coal CHP,2020,2.15,35053.61,3.28,25.0,,2020,4000.0,8.76,43.14,54.85
+coal_fv7,01 Coal CHP,2020,2.15,35053.61,3.28,25.0,,2020,4000.0,8.76,43.14,54.85
+biomass_large,"09b Wood Pellets, Large 40 degr",2020,2.39,65929.11,1.83,25.0,,2020,4000.0,16.48,54.77,67.81
+biomass_small,"09a Wood Chips, Medium",2020,3.76,158442.53,4.77,25.0,,2020,4000.0,39.61,99.85,120.37
+gas_large,"05 Gas turb. CC, steam extract.",2020,0.94,31156.82,4.68,25.0,,2020,2000.0,15.58,45.53,55.73
+large_closed_q1,"05 Gas turb. CC, steam extract.",2020,0.94,31156.82,4.68,25.0,,2020,2000.0,15.58,45.53,55.73
+gas_small,"06 Gas engines, natural gas",2020,1.01,10367.88,5.74,25.0,,2020,2000.0,5.18,37.52,48.53
+waste_chp,"08 WtE CHP, Large, 40 degree",2020,8.25,197787.33,26.57,25.0,,2020,7500.0,26.37,96.8,120.78
+oil_gas_reserve,52 OCGT - Light fuel oil,2020,0.4,0.0,0.0,25.0,,2020,500.0,0.0,51.73,69.35
