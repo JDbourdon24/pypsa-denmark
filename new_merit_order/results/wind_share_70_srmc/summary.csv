@@ -1,0 +1,16 @@
+,value
+avg_market_price,25.65486942690262
+price_std,40.40690412977096
+hours_price_below_1,6234.0
+wind_revenue_eur_mwh,11.44271921894223
+solar_revenue_eur_mwh,26.92073725391521
+cfd_net_payment_meur,0.0
+consumer_price_eur_mwh,19.35043085944143
+consumer_cost_meur,639.0750986900932
+operating_cost_meur,234.32700194087172
+wind_twh,22.532424806722673
+solar_twh,3.794710785556105
+thermal_twh,6.699265904010221
+curtailment_pct,19.912145674639675
+load_shedding_mwh,0.0
+co2_mt,0.9830765164527981

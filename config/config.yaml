@@ -54,3 +54,11 @@ co2_price_monthly: [78, 75, 68, 65, 70, 73, 70, 71, 76, 78, 80, 82]
 must_run:
   quantile: 0.05
   waste_share: 0.85   # waste plants run at this share of capacity first
+
+# New merit order (new_merit_order/run.py).
+new_merit_order:
+  # Real discount rate for annualising investment in options B and D.
+  # ASSUMPTION: 7%, a typical private investor rate. At 7% the wind LCOE
+  # (about 68 EUR/MWh) is close to Denmark's 2026 offshore CfD strike prices
+  # (67.6-72.7 EUR/MWh). The DEA socio-economic rate is 4%.
+  discount_rate: 0.07

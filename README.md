@@ -57,6 +57,7 @@ Results go to `results/<scenario>/`: `summary.csv`, `monthly.csv`,
 | `validation/prices.py` | Actual 2025 day-ahead prices for comparison |
 | `main.py` | Builds, solves and summarises the model |
 | `research/` | Merit-order research and technology cost data (Danish Energy Agency) |
+| `new_merit_order/` | Re-runs the scenarios under four pricing methods (SRMC, A, B, D) and compares them |
 
 ## Data sources
 
