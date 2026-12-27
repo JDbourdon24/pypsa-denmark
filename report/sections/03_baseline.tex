@@ -1,18 +1,106 @@
-\section{Baseline 2025: model validation}
+\section{Baseline 2025: model results}
 \label{sec:baseline}
 
-\todo{Baseline results and comparison with actual 2025 prices. To be written
-from your input. Available figures (uncomment to use) are listed below.}
+Before changing anything, we first checked whether the model could reproduce
+the Danish electricity market in 2025. We ran it on the actual 2025 data and
+compared its prices with the real day-ahead prices.
 
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=\linewidth]{03_monthly_prices}
-%   \caption{Monthly average price, model vs actual, 2025.}
-%   \label{fig:monthly-prices}
-% \end{figure}
-%
-% Other baseline figures: 01a_dispatch_winter_week, 01b_dispatch_summer_week,
-% 02_monthly_supply_mix, 04_price_duration_curve, 05_daily_price_profile,
-% 06_merit_order, 07_price_setting_technology, 08_price_vs_residual_load,
-% 09_net_imports_vs_wind, 10_capture_prices, 11_wind_solar_output,
-% 12_capacity_factor_heatmaps, 13_capacity_factor_duration
+\subsection{Overall results}
+
+\begin{table}[H]
+\centering
+\caption{Baseline 2025: model against actual.}
+\label{tab:baseline}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Indicator & Model & Actual 2025 \\
+\midrule
+Average price (\eurmwh) & 79.8 & 81.6 \\
+Price standard deviation (\eurmwh) & 27.9 & 50.5 \\
+Hours with a price at or below 0 & 937 & 350 \\
+Lowest price (\eurmwh) & 0 & $-30.6$ \\
+Thermal production (TWh) & 9.49 & 9.45 \\
+Wind production (TWh) & 19.0 & 19.1 \\
+Correlation of hourly prices & 0.33 & -- \\
+Average hourly error (\eurmwh) & 34.8 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model gets the yearly average price very close to reality: 79.8\,\eurmwh{}
+against 81.6\,\eurmwh, a difference of 1.8\,\eurmwh{} (about 2\%). Thermal and
+wind production are also almost the same as what was actually produced. Part
+of this is built into the model: imports are fixed at their real values, so
+the thermal plants have to fill the same gap as in reality.
+
+The model also follows the seasons (\cref{fig:monthly-prices}). Prices are
+higher in winter, when there is more demand and the combined heat and power
+plants are running, and lower in spring and summer.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{03_monthly_prices}
+  \caption{Monthly average price, model against actual, 2025.}
+  \label{fig:monthly-prices}
+\end{figure}
+
+In the model, coal sets the price 46\% of the time and biomass 43\% of the
+time. In the remaining 11\% of hours, wind and solar produce more than demand
+and the price drops to about zero. Gas never sets the price: once imports are
+fixed, the Danish plants never need to produce more than about 3.3\,GW, and the
+cheaper plants already cover that.
+
+\subsection{Weird points and limits}
+
+The model works well on averages, but it does not reproduce the hour-by-hour
+behaviour of the real market (\cref{fig:duration}):
+\begin{itemize}
+  \item \textbf{The price is too flat.} Most of the time the model price sits
+    around 85--96\,\eurmwh, the cost of coal and biomass, and otherwise it
+    drops straight to zero. The real price moves much more (standard deviation
+    50.5 against 27.9\,\eurmwh). It goes above 200\,\eurmwh{} in 151 hours and
+    reached 583\,\eurmwh{} at its highest.
+  \item \textbf{There are no negative prices.} In reality, Denmark had 341
+    hours with negative prices in 2025, down to $-30.6$\,\eurmwh. In the model,
+    wind and solar bid at zero and have no subsidies, so the price can never go
+    below zero.
+  \item \textbf{There are too many zero-price hours.} The model has 937 hours
+    at zero against 350 in reality. In the real market, Denmark exports its
+    surplus wind to its neighbours, which keeps prices above zero. In the
+    model, the exports are fixed, so the surplus is simply curtailed and the
+    price falls to zero.
+  \item \textbf{Some months are off.} The model underestimates January and
+    February (87 and 84 against 99 and 115\,\eurmwh), when cold spells and high
+    gas prices abroad pushed real prices up. It overestimates May and June (76
+    and 74 against 64 and 58\,\eurmwh), when cheap solar and Nordic hydro
+    brought real prices down.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{04_price_duration_curve}
+  \caption{Price duration curve 2025: hourly prices sorted from highest to
+           lowest, model against actual.}
+  \label{fig:duration}
+\end{figure}
+
+All these differences come from the same cause. In reality, Danish prices are
+set together with the neighbouring countries (Germany, Norway and Sweden)
+through the interconnections. Because the model fixes the imports, it cannot
+see the scarcity or the surplus in those countries. This is why the hourly
+correlation is only 0.33.
+
+\subsection{Conclusion of the baseline}
+
+The model reproduces the average price and the production volumes of 2025
+well, with an error of about 2\% on the yearly average. It does not reproduce
+the hourly price peaks and the negative prices, which depend on the
+neighbouring countries. Since our question is about how the average price
+level changes when the share of renewables grows, and the model works within
+this error margin, we accepted it as the model we would use for the rest of
+the study.
+
+For our hypothesis, we then increased wind from its 2025 level,
+\textbf{47\% of consumption}, to \textbf{70\% and 90\%}. This pushes renewable
+production to its limits and shows how the prices are affected.

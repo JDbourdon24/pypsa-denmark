@@ -1,4 +1,23 @@
-\section{Code and data}
-\label{app:code}
+\section{General structure of the model}
+\label{app:structure}
 
-\todo{Optional: repository link, how to run the model, parameters to validate.}
+\begin{table}[H]
+\centering
+\caption{General structure of the model.}
+\label{tab:h-structure}
+\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+ID & Hypothesis & Type \\
+\midrule
+H1.1 & \textbf{Single node} for Denmark: DK1 and DK2 are aggregated; no internal grid and no congestion. & Structural \\
+H1.2 & \textbf{One year (2025)}, 8,760 hourly time steps. & Structural \\
+H1.3 & \textbf{Linear optimisation} (HiGHS solver) minimising total production cost. The hourly price is the \textbf{marginal cost}, i.e.\ the dual of the supply--demand balance at the node. & Structural \\
+H1.4 & \textbf{No link between hours:} no storage, ramping, start-ups or minimum up/down times. & Structural \\
+H1.5 & \textbf{Perfect competition:} each plant bids its marginal cost; no market power or strategic bidding. & Structural \\
+H1.6 & \textbf{Perfect information:} wind, solar and demand are known for every hour (no forecast error). & Structural \\
+H1.7 & \textbf{Day-ahead market only:} no intraday, balancing or ancillary-service markets. & Structural \\
+\bottomrule
+\end{tabularx}
+\end{table}
+

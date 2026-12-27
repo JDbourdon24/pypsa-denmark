@@ -1,15 +1,65 @@
-\section{A new merit order: four pricing methods}
+\section{A new merit order: testing the pricing methods}
 \label{sec:new-merit-order}
 
-\todo{The four methods (SRMC, A, B, D), the 70\,\eurmwh{} threshold and the
-results. To be written from your input.}
+\subsection{Methods and threshold}
 
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=\linewidth]{04_price_vs_wind_share}
-%   \caption{Price received by wind and price paid by consumers as wind grows,
-%            under the four pricing methods.}
-%   \label{fig:price-vs-wind}
-% \end{figure}
-%
-% Other figures: 01_price_comparison, 02_price_duration_90, 03_side_effects
+We re-ran the model from 47\% to 100\% wind under today's rule (SRMC) and
+options A, B and D. For B and D, investment costs are spread over the plant's
+lifetime at a 7\% discount rate. Under D, wind and solar are paid a strike
+price equal to their levelised cost (LCOE), and the net payment is passed on to
+consumers. All costs come from the Danish Energy Agency's Technology Data
+catalogue \parencite{dea_techdata}.
+
+To judge the methods, we set a threshold of \textbf{70\,\eurmwh, the minimum
+price wind needs to pay back its cost}. It is the cost of Danish wind, weighted
+by onshore and offshore production, and is close to the strike prices of
+Denmark's 2026 offshore tender (67.6 and 72.7\,\eurmwh).
+
+\subsection{Results}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{04_price_vs_wind_share}
+  \caption{Price received by wind (left) and price paid by consumers (right)
+           as wind grows, under the four pricing methods. Dashed line: the
+           70\,\eurmwh{} threshold.}
+  \label{fig:price-vs-wind}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Today's rule and A} fall below the threshold from about 50\%
+    wind. Fixed O\&M is only 9--13\,\eurmwh{} of wind's cost, so A does not
+    solve the problem.
+  \item \textbf{B} keeps wind above the threshold, but consumers pay the most
+    (82\,\eurmwh{} at 90\% wind). Adding investment cost also changes the
+    order of the plants: coal, cheap to build, moves ahead of biomass, and
+    \textbf{\COtwo{} rises by up to 54\%} with no physical change.
+  \item \textbf{D} keeps wind at about 70\,\eurmwh{} at every wind share, while
+    consumers pay 62--73\,\eurmwh. The plants run as today, so \COtwo{} does
+    not change. At 70--90\% wind, the CfD costs about 1.5--1.7 billion \euro{}
+    per year.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{What works.}
+\label{tab:what-works}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & SRMC & A & B & D \\
+\midrule
+Wind paid at least 70\,\eurmwh{} at high wind & $\times$ & $\times$ & \checkmark & \checkmark \\
+Same \COtwo{} and plant order as today & \checkmark & $\times$ & $\times$ & \checkmark \\
+Works in a competitive market & \checkmark & $\times$ & $\times$ & \checkmark \\
+Used in practice & \checkmark & $\times$ & $\times$ & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+D works best, and it is also the method the EU, Denmark, the UK and Germany
+chose. One limit remains for all methods: at 90\% wind, a third of the wind is
+curtailed and earns nothing, so even under B and D wind gets back only about
+70\% of its full cost. This is a physical limit, not a pricing one: the system
+needs flexibility (storage, heat pumps, electric vehicles, interconnections) to
+use this extra wind.

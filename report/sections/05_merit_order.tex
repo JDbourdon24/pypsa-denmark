@@ -1,6 +1,55 @@
-\section{The merit order and missing money}
+\section{The merit order}
 \label{sec:merit-order}
 
-\todo{How the merit order and SRMC pricing work, why prices fall towards zero,
-and what is being done about it (EU, Denmark, Germany, UK). Source material:
-research/merit\_order\_research.md. To be written from your input.}
+\subsection{How it works and why it fails}
+
+In the day-ahead market, producers offer electricity at a price, and the
+offers are sorted from the cheapest to the most expensive: this is the
+\textbf{merit order}. The market goes up this list until demand is met, and
+every accepted producer is paid the \textbf{same price}, the price of the last
+offer needed. In a competitive market, each producer offers at its
+\textbf{short-run marginal cost (SRMC)}, \cref{eq:srmc}: fuel, \COtwo{} and
+variable maintenance. The cost of building the plant is not included. It is
+paid back from the margin between the market price and the plant's own SRMC.
+
+Wind and solar have almost no running cost, so when they cover demand on their
+own, the price becomes zero. This is the \textbf{merit-order effect}
+\parencite{sensfuss2008}. Because turbines all produce at the same time, the
+more wind is built, the more hours are at zero and the less each turbine
+earns, an effect called \textbf{cannibalisation} \parencite{hirth2013}. In the
+short run, a zero price is correct, since one more MWh of surplus wind really
+costs nothing. In the long run, however, a price based only on running costs
+does not pay for the investment, which is almost all of the cost of wind. This
+is the \textbf{``missing money''} problem \parencite{joskow2008,cramton2013}.
+
+\subsection{Possible options}
+
+\begin{table}[H]
+\centering
+\caption{Options to change how wind is paid.}
+\label{tab:options}
+\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Option & How it works & Main drawback \\
+\midrule
+A. SRMC + fixed O\&M & Each plant adds its fixed O\&M per MWh to its offer & Investment still not paid back \\
+B. Full cost (LCOE) & Each plant offers its full cost per MWh, investment included & Higher prices; windfalls for plants already paid off \\
+C. Split market & Renewables and fossil plants in two separate markets \parencite{keay2017} & Complex; proposed by Greece in 2022, not adopted \\
+D. Two-sided CfD & Market unchanged; wind is guaranteed a strike price, the difference is paid or paid back & Consumers or taxpayers pay a levy \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We kept a single market, so option C was not tested. Options A and B change
+the merit order itself; option D only changes the payment after the market.
+
+\subsection{What is being done today}
+
+The 2024 EU reform of the electricity market keeps the merit order as it is,
+but requires that, from 2027, support for new wind and solar takes the form of
+two-sided CfDs \parencite{eu2024_1747}. Denmark's 2024 offshore wind tender,
+without support, received no bids; relaunched with CfDs, it was won in 2026 at
+strike prices of 67.6 and 72.7\,\eurmwh{} \parencite{vattenfall2026}. The UK
+has used CfDs since 2014, and Germany voted to adopt them in 2026. None of
+these countries changes the merit order itself.

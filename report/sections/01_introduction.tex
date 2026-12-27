@@ -1,8 +1,28 @@
 \section{Introduction}
 \label{sec:introduction}
 
-\todo{Introduction, to be written from your input. Possible points:
-context (Denmark's wind share, 2025 market); research question (what is the
-marginal price of a wind-reliant system, and what happens when wind grows);
-why it matters (prices falling towards zero, financing of new wind); approach
-(PyPSA model, 2025 data); structure of the report.}
+Over the last few years, we have seen a very strong rise of renewables in
+power systems. With this, power markets have started to behave differently:
+we see more price spikes, more hours with negative prices, prices that drop
+when the wind and the sun are high, and models that no longer describe the
+market well. The markets themselves are also changing quickly; for example,
+the European day-ahead market moved from hourly to 15-minute periods in 2025.
+Power markets are changing a lot, and fast.
+
+This made us ask whether the way electricity prices are set today can still
+work in the long term, once renewables make up a very high share of the
+system, especially in developed countries. The question we asked was simple:
+if a country keeps pricing electricity the same way it does today, what
+happens when a lot of renewables come into its system?
+
+To answer this, we chose a country that used to have a fossil-based power
+system and is now switching to a renewable one. Denmark was an interesting
+case for this. It used to rely mostly on coal, and today it is one of the
+most renewable-based power systems in the world, mainly through wind: in 2025,
+wind turbines produced about 19\,TWh, the equivalent of around 47\% of
+Denmark's electricity consumption. Several of the issues mentioned above can
+already be seen there, and we come back to them later in the report.
+
+To model the Danish system, we used PyPSA (Python for Power System Analysis),
+an open-source tool for modelling power systems \parencite{brown2018pypsa}. We
+explain the model and how we built it in the next section.
