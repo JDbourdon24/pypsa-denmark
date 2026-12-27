@@ -1,0 +1,71 @@
+% Report: PyPSA model of the Danish electricity market, 2025
+% Compile from this folder:  latexmk -pdf main.tex
+\documentclass[11pt,a4paper]{article}
+
+% ---- packages -------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{eurosym}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[style=authoryear,backend=biber,maxcitenames=2]{biblatex}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+
+\addbibresource{references.bib}
+
+% Figures produced by the model code (paths relative to report/)
+\graphicspath{
+  {../data_analysis/figures/baseline/}
+  {../data_analysis/figures/scenarios/}
+  {../new_merit_order/figures/}
+}
+
+% ---- shortcuts -------------------------------------------------------------
+\newcommand{\COtwo}{CO\textsubscript{2}}
+\newcommand{\eurmwh}{\euro/MWh}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+% Placeholder for text still to be written; remove when the section is done.
+\newcommand{\todo}[1]{\par\noindent\colorbox{yellow!25}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{To write:} #1}}\par}
+
+% ---- title -----------------------------------------------------------------
+\title{The marginal price of a wind-reliant power system:\\
+       a PyPSA model of Denmark in 2025}
+\author{Author name}  % TODO
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{Abstract (written last).}
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/01_introduction}
+\input{sections/02_model}
+\input{sections/03_baseline}
+\input{sections/04_wind_scenarios}
+\input{sections/05_merit_order}
+\input{sections/06_new_merit_order}
+\input{sections/07_conclusion}
+
+\printbibliography[heading=bibintoc]
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

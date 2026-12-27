@@ -1,0 +1,246 @@
+\section{Model and assumptions}
+\label{sec:model}
+
+\todo{Short description of how the model was built: PyPSA, one node,
+hourly 2025, Energinet data, demand, wind and solar profiles, thermal
+fleet, must-run, how the price is obtained. To be written from your input.}
+
+The assumptions are grouped below. Type \emph{Data} means the value is taken
+from an Energinet dataset, \emph{Assumption} that it was set by the author,
+and \emph{Structural} that it follows from how the model is built.
+
+% ---------------------------------------------------------------------------
+\subsection{General structure}
+
+\begin{table}[H]
+\centering
+\caption{General structure of the model.}
+\label{tab:h-structure}
+\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+ID & Hypothesis & Type \\
+\midrule
+H1.1 & \textbf{Single node} for Denmark: DK1 and DK2 are aggregated; no internal grid and no congestion. & Structural \\
+H1.2 & \textbf{One year (2025)}, 8,760 hourly time steps. & Structural \\
+H1.3 & \textbf{Linear optimisation} (HiGHS solver) minimising total production cost. The hourly price is the \textbf{marginal cost}, i.e.\ the dual of the supply--demand balance at the node. & Structural \\
+H1.4 & \textbf{No link between hours:} no storage, ramping, start-ups or minimum up/down times. & Structural \\
+H1.5 & \textbf{Perfect competition:} each plant bids its marginal cost; no market power or strategic bidding. & Structural \\
+H1.6 & \textbf{Perfect information:} wind, solar and demand are known for every hour (no forecast error). & Structural \\
+H1.7 & \textbf{Day-ahead market only:} no intraday, balancing or ancillary-service markets. & Structural \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Time and data}
+
+\begin{table}[H]
+\centering
+\caption{Data sources and time.}
+\label{tab:h-data}
+\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+ID & Hypothesis & Type \\
+\midrule
+H2.1 & Input data come from Energinet's Energi Data Service: \texttt{ProductionConsumptionSettlement}, \texttt{CapacityPerMunicipality}, \texttt{GasDailyBalancingPrice}, \texttt{Elspotprices} (Jan--Sep) and \texttt{DayAheadPrices} (Oct--Dec). & Data \\
+H2.2 & Production and consumption data are \textbf{assumed exact and complete}; the code only checks that all 8,760 hours are present. & Assumption \\
+H2.3 & Actual prices are used \textbf{for validation only}, not to calibrate the model. & Structural \\
+H2.4 & The reference price is a \textbf{national price}: DK1 and DK2 prices weighted by each zone's hourly gross consumption. & Assumption \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Demand and exchanges}
+
+\begin{table}[H]
+\centering
+\caption{Demand and exchanges.}
+\label{tab:h-demand}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.42\linewidth}Ll@{}}
+\toprule
+ID & Hypothesis & Value & Type \\
+\midrule
+H3.1 & \textbf{Model demand = gross consumption $-$ net imports $-$ ``other'' production.} Other production (hydro and unclassified) is subtracted from demand, not modelled as a plant. & Mean 3,770\,MW; max 8,251\,MW; min 356\,MW; total 33.0\,TWh (vs 40.5\,TWh gross consumption). Other production: 0.07\,TWh & Assumption \\
+H3.2 & Gross consumption includes \textbf{grid losses, electric boilers, heat pumps and self-consumption}, all treated as fixed demand. & -- & Data \\
+H3.3 & \textbf{Net imports are fixed at their actual 2025 hourly values} (sum of Norway, Sweden, Germany, Netherlands, Great Britain). They do not respond to price or scenario: imports are a \textbf{fixed injection, not an interconnection}. & 7.4\,TWh net import over the year & Assumption \\
+H3.4 & The supply--demand gap in the actual data is \textbf{not corrected}. & Mean 3.7\,MW, max 10.8\,MW (0.03\,TWh/year) & Assumption \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Wind and solar}
+
+\begin{table}[H]
+\centering
+\caption{Wind and solar.}
+\label{tab:h-vre}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.48\linewidth}Ll@{}}
+\toprule
+ID & Hypothesis & Value & Type \\
+\midrule
+H4.1 & Three generators: \textbf{onshore wind, offshore wind, solar} (grid-connected and self-consumed), all at \textbf{zero marginal cost}. & 0\,\eurmwh & Assumption \\
+H4.2 & \textbf{No subsidies and no negative bids:} the model price cannot fall below 0; curtailment is free. & -- & Structural \\
+H4.3 & \textbf{Hourly profile = actual 2025 output $\div$ year-end installed capacity}, bounded between 0 and 1. Not a weather simulation. & Onshore 4,878\,MW; offshore 2,648\,MW; solar 4,956\,MW & Assumption \\
+H4.4 & At zero price, \textbf{the split of curtailment between onshore, offshore and solar is arbitrary} (solver choice); per-technology figures in those hours have no economic meaning. & -- & Structural \\
+H4.5 & No grid, connection or distance constraints between wind and solar parks. & -- & Structural \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Thermal fleet}
+
+\begin{table}[H]
+\centering
+\caption{Thermal plant groups, in merit order (average 2025 marginal cost).}
+\label{tab:fleet}
+\small
+\begin{tabular}{@{}lrlrrcr@{}}
+\toprule
+Group & Capacity & Fuel & Efficiency & Var.\ O\&M & CHP & Marginal cost \\
+ & (MW) & & & (\eurmwh) & & (\eurmwh) \\
+\midrule
+\texttt{waste\_chp}       &   350 & Waste             & 22\% & 0   & Yes & $-45.5$ \\
+\texttt{biomass\_small}   &   650 & Decentral biomass & 30\% & 5   & Yes & 88.3 \\
+\texttt{coal\_njv3}       &   410 & Coal              & 43\% & 3.5 & Yes & 88.8 \\
+\texttt{coal\_fv7}        &   362 & Coal              & 40\% & 3.5 & Yes & 95.2 \\
+\texttt{biomass\_large}   & 1,700 & Central biomass   & 38\% & 4   & Yes & 96.1 \\
+\texttt{gas\_large}       &   600 & Gas               & 45\% & 2.5 & No  & 120.0 \\
+\texttt{gas\_small}       & 1,395 & Gas               & 40\% & 6   & Yes & 138.2 \\
+\texttt{large\_closed\_q1} &  296 & Gas               & 38\% & 3   & No  & 142.2 \\
+\texttt{oil\_gas\_reserve} &  354 & Oil               & 32\% & 5   & No  & 238.5 \\
+\midrule
+\textbf{Total}            & \textbf{6,117} & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Thermal fleet assumptions.}
+\label{tab:h-thermal}
+\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+ID & Hypothesis & Type \\
+\midrule
+H5.1 & Plants are \textbf{grouped by fuel and size}: one group represents several real units with no distinction between them. & Assumption \\
+H5.2 & Group capacities target Energinet's totals: 3,722\,MW of units $\geq$100\,MW until March and 2,395\,MW of smaller units. After the 1 April closures the groups total 3,064\,MW vs 3,072\,MW published (8\,MW unallocated). & Assumption \\
+H5.3 & \textbf{100\% availability} while a group is in service: no outages, maintenance or seasonal unavailability. & Assumption \\
+H5.4 & \textbf{Constant electrical efficiency} at any load level. & Assumption \\
+H5.5 & \textbf{Marginal cost} $=$ (fuel price $+$ \COtwo{} price $\times$ emission factor) $\div$ efficiency $+$ variable O\&M. Constant within a day for gas, and over the year for other fuels. & Assumption \\
+H5.6 & \textbf{No start-up costs, ramp limits, minimum up/down times or technical minimum load}, apart from the must-run floor (H6.1). & Structural \\
+H5.7 & \textbf{Efficiency covers electricity only:} CHP heat has no value or cost credit, so all fuel use is charged to electricity. CHP marginal costs and \COtwo{} emissions are therefore overestimated. & Structural \\
+H5.8 & \textbf{No investment and no endogenous closure:} the fleet is fixed. & Structural \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The marginal cost of each thermal group $g$ in hour $t$ (H5.5) is
+\begin{equation}
+  c_{g,t} = \frac{p^{\text{fuel}}_{g,t} + p^{\COtwo}_{t}\, e_g}{\eta_g} + \mathit{VOM}_g ,
+  \label{eq:srmc}
+\end{equation}
+with $p^{\text{fuel}}$ the fuel price (\eurmwh{} of fuel), $p^{\COtwo}$ the
+allowance price (\euro/t), $e_g$ the emission factor (t\,\COtwo/MWh of fuel),
+$\eta_g$ the electrical efficiency and $\mathit{VOM}_g$ the variable O\&M cost.
+
+% ---------------------------------------------------------------------------
+\subsection{Combined heat and power (must-run)}
+
+\begin{table}[H]
+\centering
+\caption{Must-run of CHP plants.}
+\label{tab:h-chp}
+\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+ID & Hypothesis & Type \\
+\midrule
+H6.1 & \textbf{Heat demand is not modelled.} It is replaced by a \textbf{minimum production floor} (\texttt{p\_min\_pu} in PyPSA) on the groups flagged as CHP. \texttt{p\_min\_pu} is the share of a group's capacity it must produce in a given hour: for example, \texttt{p\_min\_pu} $=0.2$ on a 1,000\,MW group forces at least 200\,MW of output, whatever the price. This reproduces the electricity CHP plants generate because heat demand keeps them running. & Structural \\
+H6.2 & The floor is derived from the \textbf{actual 2025 system} (which had already reacted to prices) and stays \textbf{identical in every scenario}: it does not adapt when wind capacity increases. & Structural \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Fuels and \texorpdfstring{\COtwo}{CO2}}
+
+\begin{table}[H]
+\centering
+\caption{Fuel and \COtwo{} prices and emission factors.}
+\label{tab:h-fuels}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.38\linewidth}Ll@{}}
+\toprule
+ID & Hypothesis & Value & Type \\
+\midrule
+H7.1 & \textbf{Gas price:} daily Danish EEX spot index, applied to every hour of the local day. Missing days filled forward then backward. & 29 to 59.9\,\eurmwh{} (mean 38) & Data \\
+H7.2 & \textbf{Coal price} & 11.5\,\eurmwh{} (API2 $\approx$ 100\,USD/t, 8.14\,MWh/t), constant & Assumption \\
+H7.3 & \textbf{Central biomass price} & 35\,\eurmwh, constant & Assumption \\
+H7.4 & \textbf{Decentral biomass price} & 25\,\eurmwh, constant & Assumption \\
+H7.5 & \textbf{Waste price} (gate fee received), giving a \textbf{negative} marginal cost of $-45.5$\,\eurmwh & $-10$\,\eurmwh, constant & Assumption \\
+H7.6 & \textbf{Oil price} & 55\,\eurmwh, constant & Assumption \\
+H7.7 & \textbf{\COtwo{} price} (EU ETS allowances), one value per month, approximate & Jan--Dec: 78, 75, 68, 65, 70, 73, 70, 71, 76, 78, 80, 82\,\euro/t & Assumption \\
+H7.8 & \textbf{Emission factors} (Danish Energy Agency standard values) & Coal 0.341; gas 0.202; oil 0.267; biomass 0; waste 0\,t\,\COtwo/MWh fuel & Data \\
+H7.9 & Fuel prices other than gas \textbf{do not vary over the year}; no energy taxes or premiums. & Constant & Assumption \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Not modelled}
+
+\begin{table}[H]
+\centering
+\caption{Elements outside the scope of the model.}
+\label{tab:not-modelled}
+\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Element & What is excluded \\
+\midrule
+Interconnections & No links or neighbouring prices; exchanges are a fixed quantity (H3.3). \\
+Storage & Batteries, hydro reservoirs (Norway, Sweden), heat storage, hydrogen. \\
+Demand flexibility & Demand response, smart charging, electric boilers, heat pumps. \\
+Grid & DK1/DK2 split and the internal grid. \\
+Dynamic constraints & Ramping, start-ups, minimum load, reserves. \\
+Markets & Intraday, balancing, ancillary services, capacity markets, subsidies. \\
+Heat & Heat demand, production and storage (replaced by the must-run floor). \\
+Long-term evolution & Investments, closures, demand changes, other weather years. \\
+Uncertainty & Deterministic model; no price or weather scenarios. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Wind scenarios and indicators}
+
+\begin{table}[H]
+\centering
+\caption{Wind scenarios and result indicators.}
+\label{tab:h-indicators}
+\small
+\begin{tabularx}{\linewidth}{@{}llLl@{}}
+\toprule
+ID & Item & Definition & Type \\
+\midrule
+H9.1 & Wind scenarios & \textbf{Nothing else changes} when wind is scaled: demand, net imports, thermal fleet, must-run floor, fuel prices and solar stay at baseline values. & Structural \\
+H10.1 & Model price & Dual of the balance constraint at node DK (\eurmwh). & Structural \\
+H10.2 & Capture price & $\sum(\text{output} \times \text{price}) \div \sum \text{output}$, on dispatched output (after curtailment). Biased in high-curtailment scenarios because of H4.4. & Structural \\
+H10.3 & Hours at price $\leq 0$ & Threshold 0.01\,\eurmwh{} for the model; 0 for actual prices. & Assumption \\
+H10.4 & Volatility & Standard deviation of the hourly price only. & Assumption \\
+H10.5 & \COtwo{} emitted & $\sum(\text{thermal output} \div \text{efficiency} \times \text{emission factor})$. Overestimated for CHP (H5.7); biomass emissions not counted. & Structural \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\todo{Assumptions of the new merit order (costs from the Danish Energy Agency
+catalogue, 7\% discount rate, thermal full-load hours, CfD design): add here or
+in \cref{sec:new-merit-order}, as you prefer.}
