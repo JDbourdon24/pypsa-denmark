@@ -9,6 +9,9 @@ Writes new_merit_order/figures/:
                               LCOE threshold
     02_price_duration_90.png  hourly market price, sorted, at wind 90%
     03_side_effects.png       CO2 and real operating cost of the dispatch
+    04_price_vs_wind_share.png  line chart: price received by wind and price paid
+                              by consumers as wind grows from 47% to 100%
+                              (needs results/sweep.csv from sweep.py)
 """
 
 from __future__ import annotations
@@ -123,6 +126,62 @@ def fig_side_effects(table: pd.DataFrame) -> None:
     save(fig, FIG, "03_side_effects")
 
 
+def _spread(values: dict, gap: float) -> dict:
+    """Nudge end-label positions apart so no two are closer than `gap`."""
+    order = sorted(values, key=values.get)
+    pos = {}
+    for k in order:
+        y = values[k]
+        if pos and y - max(pos.values()) < gap:
+            y = max(pos.values()) + gap
+        pos[k] = y
+    return pos
+
+
+def fig_wind_share(sweep: pd.DataFrame, threshold: float) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.8), sharey=True)
+    panels = [("wind_revenue_eur_mwh", "Price received by wind (€ per MWh produced)"),
+              ("consumer_price_eur_mwh", "Price paid by consumers (€ per MWh consumed)")]
+    x_max = sweep["wind_share_pct"].max()
+    for ax, (col, title) in zip(axes, panels):
+        ax.axhspan(0, threshold, color="#e1e0d9", alpha=0.35, lw=0, zorder=0)
+        ax.axhline(threshold, color=INK, lw=1.2, ls="--", zorder=1)
+        ax.text(73, 47, "Below the dashed line, new wind\ndoes not recover its cost",
+                va="center", fontsize=8, color=INK2)
+        ax.axvline(sweep["wind_share_pct"].min(), color=MUTED, lw=1, ls=":", zorder=1)
+        ax.text(sweep["wind_share_pct"].min() + 0.6, 158, "2025", fontsize=7.5, color=MUTED,
+                va="top")
+        ends = {}
+        for m, (label, colour) in METHODS.items():
+            d = sweep[sweep["method"] == m].sort_values("wind_share_pct")
+            ax.plot(d["wind_share_pct"], d[col], color=colour, lw=2, marker="o", ms=5,
+                    mec="#fcfcfb", mew=1.2, label=label, zorder=3)
+            ends[m] = d[col].iloc[-1]
+        # keep end labels off the dashed line: push a nearby one to its own side
+        clear = {m: (v if abs(v - threshold) >= 5 else
+                     threshold + (5 if v >= threshold else -5)) for m, v in ends.items()}
+        for m, y in _spread(clear, 7).items():
+            ax.text(x_max + 1, y, f"{m if m != 'srmc' else 'SRMC'}  {ends[m]:.0f}",
+                    va="center", fontsize=8, color=INK2)
+        ax.set_xlim(45, x_max + 8)
+        ax.set_xticks(range(50, 101, 10), [f"{v}%" for v in range(50, 101, 10)])
+        ax.set_xlabel("Wind available, share of gross consumption")
+        ax.set_title(title, loc="left")
+    axes[0].set_ylim(0, 160)
+    axes[0].set_ylabel("€/MWh")
+    handles, labels = axes[0].get_legend_handles_labels()
+    handles.append(plt.Line2D([], [], color=INK, lw=1.2, ls="--"))
+    labels.append(f"Minimum price for new wind ({threshold:.0f} €/MWh)")
+    fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False,
+               bbox_to_anchor=(0.5, 1.04))
+    fig.text(0.01, -0.03,
+             "Each point is one full-year model run (2025 weather, demand and fuel prices; "
+             "wind capacity scaled). Consumer price includes the CfD levy under D.",
+             fontsize=7.5, color=MUTED)
+    fig.tight_layout()
+    save(fig, FIG, "04_price_vs_wind_share")
+
+
 def main() -> None:
     FIG.mkdir(exist_ok=True)
     table = pd.read_csv(RES / "comparison.csv", index_col=[0, 1])
@@ -131,6 +190,8 @@ def main() -> None:
     fig_price(table, threshold)
     fig_duration(threshold)
     fig_side_effects(table)
+    if (RES / "sweep.csv").exists():
+        fig_wind_share(pd.read_csv(RES / "sweep.csv"), threshold)
 
 
 if __name__ == "__main__":

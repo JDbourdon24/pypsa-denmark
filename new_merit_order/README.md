@@ -13,11 +13,13 @@ cost.**
 python data/download.py
 python research/technology_costs.py
 python new_merit_order/run.py
+python new_merit_order/sweep.py
 python new_merit_order/plot.py
 ```
 
 `run.py` solves 9 models (3 scenarios × methods SRMC, A, B; D re-uses the SRMC
-dispatch). Results go to `results/`, figures to `figures/`.
+dispatch). `sweep.py` solves 36 more (12 wind shares from 47% to 100% × 3) for
+the line chart. Results go to `results/`, figures to `figures/`.
 
 ## The four methods
 
@@ -56,6 +58,23 @@ discount rate is in `config/config.yaml` (`new_merit_order.discount_rate`).
 | A: SRMC + fixed O&M | 95 | 32 | 23 |
 | B: full cost bids | 145 | 92 | 82 |
 | D: two-sided CfD | 73 | 64 | 62 |
+
+### Prices as wind grows (line chart)
+
+![Price vs wind share](figures/04_price_vs_wind_share.png)
+
+Each point is a full-year model run. What it shows:
+
+- **SRMC and A** fall below the threshold almost immediately, from about 50%
+  wind. The largest fall is between 47% and 55%: at 2025 levels, demand is
+  just covered by must-run plants and fixed imports, so a little more wind
+  pushes many hours into surplus (zero-price hours go from 937 to 4,292).
+- **B** stays above the threshold up to 100% wind, but it gets there by
+  charging consumers the most (77–145 €/MWh).
+- **D** keeps wind at about 70 €/MWh at every share, and consumers pay 59–73
+  €/MWh. Wind's average dips slightly below 70 at 95–100% only because of
+  the output mix: more offshore (strike 81) is curtailed than onshore (strike
+  60).
 
 ![Price duration at wind 90%](figures/02_price_duration_90.png)
 
@@ -126,8 +145,10 @@ discount rate is in `config/config.yaml` (`new_merit_order.discount_rate`).
 | File | Content |
 |---|---|
 | `run.py` | Builds the network from `main.py`, applies each method, solves, computes indicators |
-| `plot.py` | Figures 01–03 |
+| `sweep.py` | Wind-share sweep 47–100% for the line chart |
+| `plot.py` | Figures 01–04 |
 | `results/comparison.csv` | All indicators, scenario × method |
 | `results/cost_recovery.csv` | Revenue, full cost and cost recovery per technology |
+| `results/sweep.csv` | All indicators, wind share × method (line chart data) |
 | `results/threshold.csv` | Discount rate, LCOE per technology, the threshold |
 | `results/<scenario>_<method>/` | Summary, cost recovery and hourly price and dispatch for each run |
