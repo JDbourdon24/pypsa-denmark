@@ -20,6 +20,54 @@ together, and there is no internal grid, so there is no congestion. The model
 covers the \textbf{whole year 2025, hour by hour}, so 8,760 time steps. The
 general structure assumptions are listed in \cref{app:structure}.
 
+\subsection{Mathematical formulation and solver}
+\label{sec:formulation}
+
+For every hour $t$ and every generator $s$ (wind, solar, the 9 thermal groups
+and a load-shedding generator), the model chooses the output $g_{s,t}$ that
+minimises the total production cost of the year:
+\begin{equation}
+  \min_{g} \; \sum_{t=1}^{8760} \sum_{s} c_{s,t}\, g_{s,t}
+  \label{eq:objective}
+\end{equation}
+subject to two sets of constraints. First, supply must equal demand in every
+hour:
+\begin{equation}
+  \sum_{s} g_{s,t} = d_t \qquad \forall t \qquad (\lambda_t),
+  \label{eq:balance}
+\end{equation}
+and second, each generator stays between its minimum and maximum output:
+\begin{equation}
+  \underline{g}_{s,t}\, G_s \;\leq\; g_{s,t} \;\leq\; \overline{g}_{s,t}\, G_s
+  \qquad \forall s,t .
+  \label{eq:bounds}
+\end{equation}
+Here $c_{s,t}$ is the marginal cost (\cref{eq:srmc}; 0 for wind and solar,
+3,000\,\eurmwh{} for load shedding), $d_t$ the demand, $G_s$ the installed
+capacity, $\overline{g}_{s,t}$ the availability (the hourly wind and solar
+profile, or 1 for thermal plants in service) and $\underline{g}_{s,t}$ the
+must-run floor of the CHP plants (0 for the others).
+
+The electricity price is the dual variable $\lambda_t$ of the balance
+constraint \eqref{eq:balance}: the change in total cost if demand in hour $t$
+increased by 1\,MWh. Because there is no storage and no ramping limit, the
+hours are independent, and in each hour the solution is simply to use the
+cheapest generators first until demand is met. The price $\lambda_t$ is
+therefore the marginal cost of the last generator used, exactly like the merit
+order of the day-ahead market.
+
+PyPSA builds this problem with the Linopy library \parencite{hofmann2023linopy}
+and passes it to HiGHS, an open-source solver for linear problems
+\parencite{huangfu2018highs}. For our model, HiGHS uses the dual simplex
+method. A linear problem has its optimum at a corner of the region allowed by
+the constraints; the simplex method moves from corner to corner, each time
+lowering the cost, until no move improves it. The dual version starts from a
+solution that is optimal in cost but not yet feasible and removes the
+constraint violations one by one, which also gives the prices $\lambda_t$
+directly. Our problem has about 114,000 variables (13 generators $\times$
+8,760 hours) and 8,760 balance constraints, and HiGHS solves it in about one
+second.
+
 \subsection{Data}
 
 All the data come from Energinet, the Danish transmission system operator,
