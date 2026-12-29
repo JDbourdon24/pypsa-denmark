@@ -92,6 +92,31 @@ H4.5 & No grid, connection or distance constraints between wind and solar parks.
 % ---------------------------------------------------------------------------
 \subsection{Thermal plants}
 
+\begin{table}[H]
+\centering
+\caption{Thermal plant groups, in merit order (average 2025 marginal cost).}
+\label{tab:fleet}
+\small
+\begin{tabular}{@{}lrlrrcr@{}}
+\toprule
+Group & Capacity & Fuel & Efficiency & Var.\ O\&M & CHP & Marginal cost \\
+ & (MW) & & & (\eurmwh) & & (\eurmwh) \\
+\midrule
+\texttt{waste\_chp}       &   350 & Waste             & 22\% & 0   & Yes & $-45.5$ \\
+\texttt{biomass\_small}   &   650 & Decentral biomass & 30\% & 5   & Yes & 88.3 \\
+\texttt{coal\_njv3}       &   410 & Coal              & 43\% & 3.5 & Yes & 88.8 \\
+\texttt{coal\_fv7}        &   362 & Coal              & 40\% & 3.5 & Yes & 95.2 \\
+\texttt{biomass\_large}   & 1,700 & Central biomass   & 38\% & 4   & Yes & 96.1 \\
+\texttt{gas\_large}       &   600 & Gas               & 45\% & 2.5 & No  & 120.0 \\
+\texttt{gas\_small}       & 1,395 & Gas               & 40\% & 6   & Yes & 138.2 \\
+\texttt{large\_closed\_q1} &  296 & Gas               & 38\% & 3   & No  & 142.2 \\
+\texttt{oil\_gas\_reserve} &  354 & Oil               & 32\% & 5   & No  & 238.5 \\
+\midrule
+\textbf{Total}            & \textbf{6,117} & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 \begin{table}[H]
 \centering
@@ -180,3 +205,55 @@ H10.5 & \COtwo{} emitted & $\sum(\text{thermal output} \div \text{efficiency} \t
 \end{tabularx}
 \end{table}
 
+\subsection{Not modelled}
+
+\begin{table}[H]
+\centering
+\caption{Elements outside the scope of the model.}
+\label{tab:not-modelled}
+\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Element & What is excluded \\
+\midrule
+Interconnections & No links or neighbouring prices; exchanges are a fixed quantity (H3.3). \\
+Storage & Batteries, hydro reservoirs (Norway, Sweden), heat storage, hydrogen. \\
+Demand flexibility & Demand response, smart charging, electric boilers, heat pumps. \\
+Grid & DK1/DK2 split and the internal grid. \\
+Dynamic constraints & Ramping, start-ups, minimum load, reserves. \\
+Markets & Intraday, balancing, ancillary services, capacity markets, subsidies. \\
+Heat & Heat demand, production and storage (replaced by the must-run floor). \\
+Long-term evolution & Investments, closures, demand changes, other weather years. \\
+Uncertainty & Deterministic model; no price or weather scenarios. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cost data for the pricing methods}
+\label{app:costs}
+
+\begin{table}[H]
+\centering
+\caption{Technology costs used in Section~\ref{sec:new-merit-order} \parencite{dea_techdata}.
+Full-load hours: actual 2025 values for wind and solar, assumed for thermal plants.
+LCOE at a 7\% real discount rate, wind and solar only.}
+\label{tab:costs}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Technology & Investment & Fixed O\&M & Lifetime & Full-load & LCOE \\
+ & (M\euro/MW) & (\euro/MW/yr) & (years) & hours & (\eurmwh) \\
+\midrule
+Onshore wind & 1.18 & 17,387 & 27 & 2,015 & 59.5 \\
+Offshore wind & 2.78 & 44,000 & 30 & 3,504 & 80.9 \\
+Solar (utility-scale) & 0.60 & 10,030 & 40 & 999 & 55.1 \\
+Coal CHP & 2.15 & 35,054 & 25 & 4,000 & -- \\
+Large biomass CHP & 2.39 & 65,929 & 25 & 4,000 & -- \\
+Small biomass CHP & 3.76 & 158,443 & 25 & 4,000 & -- \\
+Gas CHP, combined cycle & 0.94 & 31,157 & 25 & 2,000 & -- \\
+Gas engines & 1.01 & 10,368 & 25 & 2,000 & -- \\
+Waste CHP & 8.25 & 197,787 & 25 & 7,500 & -- \\
+Oil gas turbine & 0.40 & 0 & 25 & 500 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

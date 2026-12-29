@@ -18,7 +18,7 @@ connected to one bus, as if the grid were made of perfect copper with no
 losses and no limits. The two Danish price zones, DK1 and DK2, are put
 together, and there is no internal grid, so there is no congestion. The model
 covers the \textbf{whole year 2025, hour by hour}, so 8,760 time steps. The
-general structure assumptions are listed in \cref{app:structure}.
+general structure assumptions are listed in Appendix~\ref{app:structure}.
 
 \subsection{Mathematical formulation and solver}
 \label{sec:formulation}
@@ -68,26 +68,22 @@ directly. Our problem has about 114,000 variables (13 generators $\times$
 8,760 hours) and 8,760 balance constraints, and HiGHS solves it in about one
 second.
 
-\subsection{Data}
+\subsection{Inputs}
 
-All the data come from Energinet, the Danish transmission system operator,
+\textbf{Data.} All the data come from Energinet, the Danish transmission system operator,
 through its open platform Energi Data Service \parencite{energinet_eds}. We
 used hourly production and consumption, the installed capacity of wind, solar
 and thermal plants, the daily gas price, and the actual 2025 electricity
 prices. The actual prices are only used to check the model's results, not to
 tune it.
 
-\subsection{Demand}
-
-Demand in the model is Denmark's gross electricity consumption in each hour
+\textbf{Demand.} Demand in the model is Denmark's gross electricity consumption in each hour
 (40.5\,TWh over the year), minus net imports and minus a small amount of other
 production (hydro and unclassified). We do not model the interconnections with
 neighbouring countries. Instead, the imports and exports are fixed at what
 actually happened in 2025, so they do not react to prices.
 
-\subsection{Wind and solar}
-
-The model has three renewable generators: onshore wind (4,878\,MW), offshore
+\textbf{Wind and solar.} The model has three renewable generators: onshore wind (4,878\,MW), offshore
 wind (2,648\,MW) and solar (4,956\,MW). For each one, we built an hourly
 profile by dividing the actual 2025 production by the installed capacity at
 the end of the year. This gives a number between 0 and 1 for each hour, the
@@ -99,7 +95,7 @@ curtailed.
 
 The thermal plants are grouped into 9 groups by fuel and size: waste, small
 and large biomass, two coal plants, small and large gas, a gas plant that
-closed in March, and oil reserve plants (\cref{tab:fleet}). Together they add
+closed in March, and oil reserve plants (Table~\ref{tab:fleet} in Appendix~\ref{app:assumptions}). Together they add
 up to 6,117\,MW. Each group bids its short-run marginal cost: the fuel price
 plus the \COtwo{} price times the emission factor, divided by the efficiency,
 plus a variable O\&M cost. The gas price changes every day, the \COtwo{} price
@@ -114,30 +110,6 @@ with $p^{\text{fuel}}$ the fuel price (\eurmwh{} of fuel), $p^{\COtwo}$ the
 allowance price (\euro/t), $e_g$ the emission factor (t\,\COtwo/MWh of fuel),
 $\eta_g$ the electrical efficiency and $\mathit{VOM}_g$ the variable O\&M cost.
 
-\begin{table}[H]
-\centering
-\caption{Thermal plant groups, in merit order (average 2025 marginal cost).}
-\label{tab:fleet}
-\small
-\begin{tabular}{@{}lrlrrcr@{}}
-\toprule
-Group & Capacity & Fuel & Efficiency & Var.\ O\&M & CHP & Marginal cost \\
- & (MW) & & & (\eurmwh) & & (\eurmwh) \\
-\midrule
-\texttt{waste\_chp}       &   350 & Waste             & 22\% & 0   & Yes & $-45.5$ \\
-\texttt{biomass\_small}   &   650 & Decentral biomass & 30\% & 5   & Yes & 88.3 \\
-\texttt{coal\_njv3}       &   410 & Coal              & 43\% & 3.5 & Yes & 88.8 \\
-\texttt{coal\_fv7}        &   362 & Coal              & 40\% & 3.5 & Yes & 95.2 \\
-\texttt{biomass\_large}   & 1,700 & Central biomass   & 38\% & 4   & Yes & 96.1 \\
-\texttt{gas\_large}       &   600 & Gas               & 45\% & 2.5 & No  & 120.0 \\
-\texttt{gas\_small}       & 1,395 & Gas               & 40\% & 6   & Yes & 138.2 \\
-\texttt{large\_closed\_q1} &  296 & Gas               & 38\% & 3   & No  & 142.2 \\
-\texttt{oil\_gas\_reserve} &  354 & Oil               & 32\% & 5   & No  & 238.5 \\
-\midrule
-\textbf{Total}            & \textbf{6,117} & & & & & \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Combined heat and power}
 
@@ -158,29 +130,6 @@ the thermal plants, the minimum floor and fuel prices.
 
 \subsection{Assumptions}
 
-All the assumptions of the model are listed in \cref{app:assumptions}, grouped
-by theme. The elements that are not modelled are summarised in
-\cref{tab:not-modelled}.
-
-\begin{table}[H]
-\centering
-\caption{Elements outside the scope of the model.}
-\label{tab:not-modelled}
-\small
-\begin{tabularx}{\linewidth}{@{}lL@{}}
-\toprule
-Element & What is excluded \\
-\midrule
-Interconnections & No links or neighbouring prices; exchanges are a fixed quantity (H3.3). \\
-Storage & Batteries, hydro reservoirs (Norway, Sweden), heat storage, hydrogen. \\
-Demand flexibility & Demand response, smart charging, electric boilers, heat pumps. \\
-Grid & DK1/DK2 split and the internal grid. \\
-Dynamic constraints & Ramping, start-ups, minimum load, reserves. \\
-Markets & Intraday, balancing, ancillary services, capacity markets, subsidies. \\
-Heat & Heat demand, production and storage (replaced by the must-run floor). \\
-Long-term evolution & Investments, closures, demand changes, other weather years. \\
-Uncertainty & Deterministic model; no price or weather scenarios. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
+All the assumptions of the model are listed in Appendix~\ref{app:assumptions},
+grouped by theme, together with the elements that are not modelled
+(Table~\ref{tab:not-modelled}).

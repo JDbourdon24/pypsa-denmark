@@ -9,7 +9,7 @@
 \usepackage{csquotes}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage[margin=2.5cm]{geometry}
+\usepackage[margin=2cm]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -52,11 +52,11 @@
 \maketitle
 
 \begin{abstract}
-\todo{Abstract (written last).}
+Can today's electricity pricing still work when renewables dominate a power system? We study this question for Denmark, where wind supplied the equivalent of about 47\% of electricity consumption in 2025. We built an hourly, single-node model of the Danish system with PyPSA and compared it with 2025 market data. It reproduces the average price within about 2\% (79.8 against 81.6\,\eurmwh), but not hourly volatility or negative prices. Raising wind to 90\% of consumption, all else unchanged, lowers the average price to 16.2\,\eurmwh, with zero prices in 82\% of hours. Wind then earns only 5.5\,\eurmwh, far below the roughly 70\,\eurmwh it needs to recover its costs. We compare the current marginal-cost rule with three alternatives: adding fixed O\&M to offers, full-cost offers, and two-sided Contracts for Difference (CfDs). CfDs perform best: wind receives about 70\,\eurmwh per MWh sold, while the merit order and \COtwo{} emissions are unchanged. However, curtailment remains a physical limit that pricing alone cannot solve, which points to the need for flexibility.
 \end{abstract}
 
+\setcounter{tocdepth}{1}
 \tableofcontents
-\newpage
 
 \input{sections/01_introduction}
 \input{sections/02_model}

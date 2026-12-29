@@ -8,16 +8,18 @@ options A, B and D. For B and D, investment costs are spread over the plant's
 lifetime at a 7\% discount rate. Under D, wind and solar are paid a strike
 price equal to their levelised cost (LCOE), and the net payment is passed on to
 consumers. All costs come from the Danish Energy Agency's Technology Data
-catalogue \parencite{dea_techdata}.
+catalogue \parencite{dea_techdata}; they are listed in Appendix~\ref{app:costs}.
 
 To judge the methods, we set a threshold of \textbf{70\,\eurmwh, the minimum
 price wind needs to pay back its cost}. It is the cost of Danish wind, weighted
 by onshore and offshore production, and is close to the strike prices of
-Denmark's 2026 offshore tender (67.6 and 72.7\,\eurmwh).
+Denmark's 2026 offshore tender (67.6 and 72.7\,\eurmwh). The threshold depends
+on the discount rate: at 4\%, it would be about 55\,\eurmwh. This does not
+change the ranking of the methods below.
 
 \subsection{Results}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{04_price_vs_wind_share}
   \caption{Price received by wind (left) and price paid by consumers (right)
@@ -28,19 +30,16 @@ Denmark's 2026 offshore tender (67.6 and 72.7\,\eurmwh).
 
 \begin{itemize}
   \item \textbf{Today's rule and A} fall below the threshold from about 50\%
-    wind. Fixed O\&M is only 9--13\,\eurmwh{} of wind's cost, so A does not
-    solve the problem.
+    wind: fixed O\&M is only 9--13\,\eurmwh{} of wind's cost.
   \item \textbf{B} keeps wind above the threshold, but consumers pay the most
-    (82\,\eurmwh{} at 90\% wind). Adding investment cost also changes the
-    order of the plants: coal, cheap to build, moves ahead of biomass, and
-    \textbf{\COtwo{} rises by up to 54\%} with no physical change.
-  \item \textbf{D} keeps wind at about 70\,\eurmwh{} at every wind share, while
-    consumers pay 62--73\,\eurmwh. The plants run as today, so \COtwo{} does
-    not change. At 70--90\% wind, the CfD costs about 1.5--1.7 billion \euro{}
-    per year.
+    (82\,\eurmwh{} at 90\% wind), and coal, cheap to build, moves ahead of
+    biomass: \textbf{\COtwo{} rises by up to 54\%}.
+  \item \textbf{D} keeps wind at about 70\,\eurmwh{} while consumers pay
+    62--73\,\eurmwh, with unchanged \COtwo. The CfD costs about
+    1.5--1.7 billion \euro{} per year at 70--90\% wind.
 \end{itemize}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{What works.}
 \label{tab:what-works}
@@ -63,3 +62,9 @@ curtailed and earns nothing, so even under B and D wind gets back only about
 70\% of its full cost. This is a physical limit, not a pricing one: the system
 needs flexibility (storage, heat pumps, electric vehicles, interconnections) to
 use this extra wind.
+
+Our hypothesis is therefore only partly confirmed. The merit order is not the
+problem for dispatch: it still runs the plants at the lowest cost. What it
+cannot do on its own is pay for the investment in variable renewables, which
+is why a payment outside the market, as in option D, works better than
+changing the offers.

@@ -7,7 +7,7 @@ compared its prices with the real day-ahead prices.
 
 \subsection{Overall results}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Baseline 2025: model against actual.}
 \label{tab:baseline}
@@ -28,33 +28,31 @@ Average hourly error (\eurmwh) & 34.8 & -- \\
 \end{tabular}
 \end{table}
 
-The model gets the yearly average price very close to reality: 79.8\,\eurmwh{}
-against 81.6\,\eurmwh, a difference of 1.8\,\eurmwh{} (about 2\%). Thermal and
-wind production are also almost the same as what was actually produced. Part
-of this is built into the model: imports are fixed at their real values, so
-the thermal plants have to fill the same gap as in reality.
+The model gets the yearly average price within 1.8\,\eurmwh{} of reality
+(about 2\%), and thermal and wind production are almost the same as what was
+actually produced (\cref{tab:baseline}). Part of this is built into the model:
+imports are fixed at their real values, so the thermal plants have to fill the
+same gap as in reality. The model also follows the seasons
+(\cref{fig:baseline-prices}, left): prices are higher in winter, when demand is
+higher and the combined heat and power plants run, and lower in spring and
+summer. Coal sets the price 46\% of the time and biomass 43\%. In the remaining
+11\% of hours, wind and solar exceed demand and the price is about zero. Gas
+never sets the price: once imports are fixed, the Danish plants never need to
+produce more than about 3.3\,GW, and cheaper plants already cover that.
 
-The model also follows the seasons (\cref{fig:monthly-prices}). Prices are
-higher in winter, when there is more demand and the combined heat and power
-plants are running, and lower in spring and summer.
-
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.9\linewidth]{03_monthly_prices}
-  \caption{Monthly average price, model against actual, 2025.}
-  \label{fig:monthly-prices}
+  \includegraphics[width=0.49\linewidth]{03_monthly_prices}\hfill
+  \includegraphics[width=0.49\linewidth]{04_price_duration_curve}
+  \caption{Model against actual, 2025. Left: monthly average price. Right:
+           price duration curve (hourly prices sorted from highest to lowest).}
+  \label{fig:baseline-prices}
 \end{figure}
 
-In the model, coal sets the price 46\% of the time and biomass 43\% of the
-time. In the remaining 11\% of hours, wind and solar produce more than demand
-and the price drops to about zero. Gas never sets the price: once imports are
-fixed, the Danish plants never need to produce more than about 3.3\,GW, and the
-cheaper plants already cover that.
-
-\subsection{Weird points and limits}
+\subsection{Discrepancies and limits}
 
 The model works well on averages, but it does not reproduce the hour-by-hour
-behaviour of the real market (\cref{fig:duration}):
+behaviour of the real market (\cref{fig:baseline-prices}, right):
 \begin{itemize}
   \item \textbf{The price is too flat.} Most of the time the model price sits
     around 85--96\,\eurmwh, the cost of coal and biomass, and otherwise it
@@ -77,13 +75,6 @@ behaviour of the real market (\cref{fig:duration}):
     brought real prices down.
 \end{itemize}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\linewidth]{04_price_duration_curve}
-  \caption{Price duration curve 2025: hourly prices sorted from highest to
-           lowest, model against actual.}
-  \label{fig:duration}
-\end{figure}
 
 All these differences come from the same cause. In reality, Danish prices are
 set together with the neighbouring countries (Germany, Norway and Sweden)
