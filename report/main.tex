@@ -42,18 +42,45 @@
 % Placeholder for text still to be written; remove when the section is done.
 \newcommand{\todo}[1]{\par\noindent\colorbox{yellow!25}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{To write:} #1}}\par}
 
-% ---- title -----------------------------------------------------------------
-\title{The marginal price of a wind-reliant power system:\\
-       a PyPSA model of Denmark in 2025}
-\author{Christian Fahe \and Jean Derin Bourdon}
-\date{\today}
+% ---- title page --------------------------------------------------------------
+% Logo: upload the École polytechnique logo as logo_polytechnique.png (or .pdf)
+% to the project root or to figures/. Without it, the page compiles without logo.
+\newcommand{\schoollogo}{%
+  \IfFileExists{logo_polytechnique.pdf}{\includegraphics[height=2.2cm]{logo_polytechnique.pdf}}{%
+  \IfFileExists{logo_polytechnique.png}{\includegraphics[height=2.2cm]{logo_polytechnique.png}}{%
+  \IfFileExists{figures/logo_polytechnique.pdf}{\includegraphics[height=2.2cm]{figures/logo_polytechnique.pdf}}{%
+  \IfFileExists{figures/logo_polytechnique.png}{\includegraphics[height=2.2cm]{figures/logo_polytechnique.png}}{}}}}}
 
 \begin{document}
-\maketitle
+
+\thispagestyle{empty}
+\noindent
+\begin{minipage}[c]{0.40\linewidth}
+  \schoollogo
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\linewidth}
+  \raggedleft\small
+  \textbf{PHY\_51006\_EP}\\
+  Créer et Utiliser Modèles pour la Transition Energétique
+\end{minipage}
+
+\vspace{2.5cm}
+\begin{center}
+  {\LARGE\bfseries The marginal price of a wind-reliant power system:\\[0.3em]
+   a PyPSA model of Denmark in 2025\par}
+  \vspace{1.5cm}
+  {\large Christian Fahe \qquad Jean Derin Bourdon\par}
+  \vspace{1cm}
+  {\normalsize Teachers: Jean-François Guillemoles and Daniel Suchet\par}
+  \vspace{0.5cm}
+  {\normalsize\today\par}
+\end{center}
+\vspace{1.5cm}
 
 \begin{abstract}
-Can today's electricity pricing still work when renewables dominate a power system? We study this question for Denmark, where wind supplied the equivalent of about 47\% of electricity consumption in 2025. We built an hourly, single-node model of the Danish system with PyPSA and compared it with 2025 market data. It reproduces the average price within about 2\% (79.8 against 81.6\,\eurmwh), but not hourly volatility or negative prices. Raising wind to 90\% of consumption, all else unchanged, lowers the average price to 16.2\,\eurmwh, with zero prices in 82\% of hours. Wind then earns only 5.5\,\eurmwh, far below the roughly 70\,\eurmwh it needs to recover its costs. We compare the current marginal-cost rule with three alternatives: adding fixed O\&M to offers, full-cost offers, and two-sided Contracts for Difference (CfDs). CfDs perform best: wind receives about 70\,\eurmwh per MWh sold, while the merit order and \COtwo{} emissions are unchanged. However, curtailment remains a physical limit that pricing alone cannot solve, which points to the need for flexibility.
+Can today's electricity pricing still work when renewables dominate a power system? We study this question for Denmark, where wind supplied the equivalent of about 47\% of electricity consumption in 2025. We built an hourly, single-node model of the Danish system with PyPSA and compared it with 2025 market data. It reproduces the average price within about 2\% (79.8 against 81.6\,\eurmwh), but not hourly volatility or negative prices. Raising wind to 90\% of consumption, all else unchanged, lowers the average price to 16.2\,\eurmwh, with zero prices in 82\% of hours. Wind then earns only 5.5\,\eurmwh, far below the roughly 70\,\eurmwh{} it needs to recover its costs. We compare the current marginal-cost rule with three alternatives: adding fixed O\&M to offers, full-cost offers, and two-sided Contracts for Difference (CfDs). CfDs perform best: wind receives about 70\,\eurmwh{} per MWh sold, while the merit order and \COtwo{} emissions are unchanged. However, curtailment remains a physical limit that pricing alone cannot solve, which points to the need for flexibility.
 \end{abstract}
+\newpage
 
 \setcounter{tocdepth}{1}
 \tableofcontents
